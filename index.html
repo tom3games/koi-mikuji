@@ -21,12 +21,12 @@
 :root{--ink:#2b1d16;--paper:#f8f2e4;--shu:#c4402a;--shu2:#9c2e1d;--night:#18223a;--gold:#e8b44c;
   --min:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;--brush:"Yuji Syuku","Shippori Mincho B1","Hiragino Mincho ProN",serif;--sans:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
-html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--night)}
-body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:var(--sans);color:var(--ink);overflow:hidden;height:100svh;background:var(--night)}
+html{height:100%;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--night)}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:var(--sans);color:var(--ink);overflow:hidden;height:100%;background:var(--night)}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:disabled{cursor:default}
 input{font:inherit;-webkit-user-select:text;user-select:text}
-.view{position:fixed;inset:0;height:100svh;overflow:hidden;z-index:2}
+.view{position:fixed;inset:0;overflow:hidden;z-index:2}
 .wrap{position:relative;height:100%;max-width:480px;margin:0 auto}
 #scene{position:fixed;inset:0;z-index:0;width:100%;height:100%}
 #leaves{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
@@ -363,7 +363,7 @@ input{font:inherit;-webkit-user-select:text;user-select:text}
 <script src="config.js?v=2"></script>
 <script src="data.js?v=4"></script>
 <script src="logic.js?v=2"></script>
-<script src="game.js?v=5"></script>
+<script src="game.js?v=6"></script>
 <script src="support.js?v=5" data-ja="お守り" data-en="a lucky charm"></script>
 </body>
 </html>
