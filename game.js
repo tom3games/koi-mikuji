@@ -167,7 +167,7 @@
     $('#knot').hidden = !slip.tied
     $('#ritualNote').textContent = tx(slip.greed ? D.RITUAL.greed : slip.shift > 0 ? D.RITUAL.up : slip.shift < 0 ? D.RITUAL.down : D.RITUAL.same)
     const bt = $('#bTie'); bt.textContent = slip.tied ? u.tied : u.tie; bt.disabled = !!slip.tied; bt.classList.toggle('hot', slip.tier === 'b' && !slip.tied)
-    $('#bSave').textContent = u.save; $('#bPost').textContent = u.post
+    $('#bPost').setAttribute('aria-label', u.post)
     const more = d.n < MAXDAY, ba = $('#bAgain'); ba.textContent = more ? u.again : u.tomorrow; ba.disabled = !more
     ba.className = 'big'
     const bg = $('#bGreed'); bg.hidden = more; bg.textContent = u.greed
@@ -176,73 +176,6 @@
     if (fresh) { el.classList.remove('in'); void el.offsetWidth; el.classList.add('in') }
   }
   window.addEventListener('resize', () => fitSlip())
-
-  // ---- 持ち帰る画像（縦書きの紙）
-  async function fontsFor(text) {
-    try { await Promise.race([Promise.all([document.fonts.load(`80px "Yuji Syuku"`, text), document.fonts.load(`800 40px "Shippori Mincho B1"`, text), document.fonts.load(`600 40px "Shippori Mincho B1"`, text)]), wait(1500)]) } catch (e) {}
-  }
-  function vcol(x, ch, y0, size, font, color, maxY) {
-    // 1列ぶん縦に書く。入りきらない残りを返す
-    const c = $('#card').getContext('2d'); c.font = font; c.fillStyle = color; c.textAlign = 'center'; c.textBaseline = 'middle'
-    let y = y0, i = 0
-    for (; i < ch.length; i++) {
-      if (y + size > maxY && !('。、'.includes(ch[i]) && i > 0)) break   // 句読点は前の列にぶら下げる
-      const k = ch[i], cy = y + size / 2
-      if (k === '　' || k === ' ') { y += size * 0.6; continue }
-      if ('。、'.includes(k)) c.fillText(k, x + size * 0.32, cy - size * 0.3)
-      else if ('ー〜…'.includes(k)) { c.save(); c.translate(x, cy); c.rotate(Math.PI / 2); c.fillText(k, 0, 0); c.restore() }
-      else c.fillText(k, x, cy)
-      y += size * 1.04
-    }
-    return ch.slice(i)
-  }
-  function vtext(x, text, y0, size, font, color, maxY, step) { let rest = [...text], cols = 0; while (rest.length) { rest = vcol(x - cols * step, rest, y0, size, font, color, maxY); cols++; if (cols > 6) break } return cols }
-  function wrapH(c, text, maxW) { const out = []; let line = ''; for (const t of text.split(/(\s+)/)) { const test = line + t; if (c.measureText(test).width > maxW && line) { out.push(line.trim()); line = t.trimStart() } else line = test } if (line.trim()) out.push(line.trim()); return out }
-  async function drawCard() {
-    const cv = $('#card'), c = cv.getContext('2d'), W = 1080, H = 1440, s = slip, u = U(), rk = rankOf(s), sitO = D.SIT.find(x => x.id === s.sit)
-    const BR = '"Yuji Syuku","Shippori Mincho B1",serif', MI = '"Shippori Mincho B1","Hiragino Mincho ProN",serif'
-    await fontsFor(slipHTML(s).replace(/<[^>]+>/g, '') + '第番恋みくじ結欲総評' + kanji(s.no))
-    c.fillStyle = '#f8f2e4'; c.fillRect(0, 0, W, H)
-    c.strokeStyle = 'rgba(120,90,50,.05)'; c.lineWidth = 2; for (let i = -H; i < W; i += 9) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i + H * 0.14, H); c.stroke() }
-    c.strokeStyle = '#c4402a'; c.lineWidth = 8; c.strokeRect(36, 36, W - 72, H - 72); c.lineWidth = 2.5; c.strokeRect(54, 54, W - 108, H - 108)
-    const top = 110, bot = H - 150, red = '#c4402a', ink = '#2b1d16', sub = '#6d5a44'
-    if (lang === 'ja') {
-      const mid = 700
-      for (let sz = 44; sz >= 26; sz -= 2) {
-        c.fillStyle = '#f8f2e4'; c.fillRect(60, 60, W - 120, H - 200)
-        const step = sz * 1.6; let x = W - 130, ok = true
-        vtext(x, `第${kanji(s.no)}番`, top, 30, `600 30px ${MI}`, sub, mid, 46)
-        c.font = `160px ${BR}`; c.fillStyle = s.rank === 'kyo' ? '#2b3a55' : red; c.textAlign = 'center'; c.textBaseline = 'middle'
-        ;[...rk.ja].forEach((k, i) => c.fillText(k, x - 110, top + 90 + i * 170))
-        x -= 240
-        x -= vtext(x, (s.name ? s.name + 'さん　' : '') + sitO.ja, top, sz * 0.85, `800 ${Math.round(sz * 0.85)}px ${MI}`, sub, mid - 20, step) * step
-        const wz = Math.round(sz * 0.74)
-        x -= vtext(x, s.waka[0], top, wz, `${wz}px ${BR}`, ink, mid - 20, step) * step
-        x -= vtext(x, s.waka[1], top + wz * 2.4, wz, `${wz}px ${BR}`, ink, mid - 20, step) * step + step * 0.2
-        const col = (lab, text, y0, y1) => {
-          c.fillStyle = red; const lh = [...lab].length * sz * 1.04 + 16; c.fillRect(x - sz * 0.62, y0 - 8, sz * 1.24, lh)
-          vcol(x, [...lab], y0, sz, `800 ${sz}px ${MI}`, '#fff8ec', y1)
-          const n = vtext(x, text, y0 + lh + 10, sz, `800 ${sz}px ${MI}`, ink, y1, step); x -= n * step + sz * 0.35
-        }
-        col(u.sohyo, s.sohyo[0], top, mid - 20); if (x < 70) ok = false
-        c.strokeStyle = 'rgba(196,64,42,.5)'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(80, mid); c.lineTo(W - 80, mid); c.stroke()
-        x = W - 140
-        for (const it of s.items) col(D.LABEL[it.k].ja, it.ja, mid + 40, bot)
-        if (x < 70) ok = false
-        if (ok) break
-      }
-    } else {
-      c.textAlign = 'left'; c.textBaseline = 'alphabetic'; let y = 170
-      c.fillStyle = s.rank === 'kyo' ? '#2b3a55' : red; c.font = `800 96px ${MI}`; c.fillText(rk.en, 110, y); y += 64
-      c.fillStyle = sub; c.font = `600 34px ${MI}`; c.fillText(`No. ${s.no}  ${s.name ? s.name + ' / ' : ''}${sitO.en}`, 110, y); y += 70
-      c.fillStyle = ink; c.font = `italic 600 38px ${MI}`; for (const l of wrapH(c, s.waka[2], 860)) { c.fillText(l, 110, y); y += 54 } y += 26
-      const row = (lab, text) => { c.fillStyle = red; c.font = `800 32px ${MI}`; c.fillText(lab, 110, y); y += 48; c.fillStyle = ink; c.font = `800 40px ${MI}`; for (const l of wrapH(c, text, 860)) { c.fillText(l, 110, y); y += 54 } y += 22 }
-      row(u.sohyo, s.sohyo[1]); for (const it of s.items) row(D.LABEL[it.k].en, it.en)
-    }
-    if (s.tied || s.greed) { c.save(); c.translate(160, H - 260); c.rotate(-0.2); c.strokeStyle = red; c.lineWidth = 5; c.beginPath(); c.arc(0, 0, 62, 0, 7); c.stroke(); c.fillStyle = red; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = lang === 'ja' ? `70px ${BR}` : `800 30px ${MI}`; c.fillText(lang === 'ja' ? (s.tied ? '結' : '欲') : (s.tied ? 'Tied' : 'Greed'), 0, 4); c.restore() }
-    c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = '#9a8566'; c.font = `600 30px ${MI}`; c.fillText(`${u.title}　tom3games.com`, W / 2, H - 86)
-    window.__kmCardDone = true
-  }
 
   // ---- 結果画面だけに出す PR ボタン（config.js の AFF_URL が空なら何も出さない）
   function aff() {
@@ -294,7 +227,6 @@
   on('#bAff', () => { window.TM && TM.aff && TM.aff() })
   on('#bLang', () => { lang = lang === 'ja' ? 'en' : 'ja'; store.set('km_lang', lang); applyLang() })
   on('#bMute', () => { Snd.setMute(!Snd.muted); store.set('km_mute', Snd.muted ? '1' : '0'); muteIcon() })
-  on('#bSave', async () => { window.TM && TM.share('save'); await drawCard(); $('#card').toBlob(b => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'koi-mikuji.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000) }) })
   on('#bPost', () => {
     window.TM && TM.share('x')
     const s = slip, it = s.items.find(i => i.k === 'machi') || s.items[0], lab = tx(D.LABEL[it.k])
@@ -309,7 +241,7 @@
   window.km = {
     xy: n => XY({ box: $('#boxBtn'), stick: $('#stick'), folded: $('#folded'), start: $('#bStart'), go: $('#bGo'), again: $('#bAgain'), tie: $('#bTie'), slip: $('#slip') }[n] || $(n)),
     ritual: () => R && { taps: R.taps.length, stick: R.stick, glow: KM.glow(R), amp: R.cyc.amp, slow: R.slow }, pull: () => res, slip: () => slip, day, book: () => [...book],
-    pause: b => { paused = b }, holdGlow: (amp, phase) => { R.cyc = { s: R.t - phase * 1, len: 1, amp }; paused = true }, setLang: l => { lang = l; applyLang() }, aff, drawCard, rerender: () => renderEnd(false), fit: () => window.__kmSlipFont,
+    pause: b => { paused = b }, holdGlow: (amp, phase) => { R.cyc = { s: R.t - phase * 1, len: 1, amp }; paused = true }, setLang: l => { lang = l; applyLang() }, aff, rerender: () => renderEnd(false), fit: () => window.__kmSlipFont,
   }
 
   // ---- 読み込み（フォントと短い音。BGM は裏で読む）

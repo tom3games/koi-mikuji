@@ -145,11 +145,15 @@ input{font:inherit;-webkit-user-select:text;user-select:text}
 @keyframes tieA{40%{transform:translateY(-6%) scale(.9) rotate(4deg)}100%{transform:none}}
 #knot{position:absolute;left:50%;top:-6px;width:72px;height:26px;margin-left:-36px;z-index:3;pointer-events:none}
 #ritualNote{flex:none;font-family:var(--min);font-weight:800;font-size:13px;color:#f3e6cc;text-shadow:0 1px 3px rgba(0,0,0,.7);text-align:center;min-height:17px}
+#tmAd{margin-bottom:34px}
+#vEnd:has(#tmAd) #affBox{margin-top:30px}   /* 広告と PR ボタンを32px以上離す（AdMax 規約） */
 .endBtns{flex:none;display:flex;flex-direction:column;gap:6px;width:min(100%,380px)}
 .endBtns .row{display:flex;gap:6px}
 .endBtns .row button{flex:1;min-height:42px;border-radius:4px;font-family:var(--min);font-weight:800;font-size:14px;background:rgba(16,20,34,.6);color:#f3e6cc;border:1px solid rgba(243,230,204,.5)}
 .endBtns .row button.hot{background:var(--shu);border-color:var(--shu);color:#fff6e6}
 #bAgain{flex:1;min-height:46px;font-size:17px}
+.endBtns .row button.xBtn{flex:none;width:46px;min-height:46px;padding:0;display:grid;place-items:center;background:#000}
+.xBtn svg{width:22px;height:22px}
 .endBtns .row #bAgain{background:var(--shu);border:0;color:#fff6e6;box-shadow:0 4px 0 var(--shu2)}
 .endBtns .row #bAgain:disabled{background:#5d5048;box-shadow:none;color:#cdbb98}
 #bGreed{align-self:center;min-height:32px;padding:0 10px;font-size:12px;color:#d9c6a2;text-decoration:underline;text-underline-offset:3px}
@@ -157,7 +161,6 @@ input{font:inherit;-webkit-user-select:text;user-select:text}
 #bAff{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;max-width:100%;padding:0 14px;border-radius:4px;border:1px solid rgba(243,230,204,.45);color:#f3e6cc;font-size:14px;font-weight:700;text-decoration:none;line-height:1.25;background:rgba(16,20,34,.5)}
 #bAff .pr{flex:none;font-size:13px;font-weight:700;border:1.5px solid #f3e6cc;border-radius:3px;padding:0 5px;line-height:1.45}
 #affNote{font-size:11px;color:#cdbb98}
-#card{display:none}
 #slip .top{flex-basis:48%}
 #slip:not(.en) .sWaka{font-size:.86em}
 #slip:not(.en) .sWaka p span{white-space:nowrap;display:inline-block}
@@ -300,13 +303,12 @@ input{font:inherit;-webkit-user-select:text;user-select:text}
     <div id="slipBox"><div id="slip"></div><svg id="knot" hidden viewBox="0 0 72 26" aria-hidden="true"><path d="M2 8 C20 2 30 14 36 13 C42 12 52 2 70 8" fill="none" stroke="#c4402a" stroke-width="3"/><path d="M36 13 C28 4 24 18 36 13 C48 18 44 4 36 13 M36 13 L30 24 M36 13 L42 24" fill="none" stroke="#c4402a" stroke-width="3"/></svg></div>
     <p id="ritualNote"></p>
     <div class="endBtns">
-      <div class="row"><button id="bTie"></button><button id="bSave"></button><button id="bPost"></button></div>
-      <div class="row"><button id="bAgain"></button></div>
+      <div class="row"><button id="bTie"></button></div>
+      <div class="row"><button id="bAgain"></button><button id="bPost" class="xBtn" type="button" aria-label="Xでポスト"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.3L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.3 4.7H5.5z" fill="#fff"/></svg></button></div>
       <button id="bGreed" hidden></button>
     </div>
     <div id="affBox" hidden><a id="bAff" target="_blank" rel="sponsored noopener"><span class="pr">PR</span><span id="affTxt"></span></a><small id="affNote"></small></div>
   </div>
-  <canvas id="card" width="1080" height="1440"></canvas>
 </main>
 
 <div class="ovl" id="book" hidden><div class="in"><h2><i id="bookH" style="font-style:normal"></i><span id="bookN"></span></h2><div id="grid"></div><p id="bookInfo"></p><button class="close" id="bookClose"></button></div></div>
@@ -339,9 +341,9 @@ input{font:inherit;-webkit-user-select:text;user-select:text}
 <script src="tm.js?v=2" data-game="koi-mikuji"></script>
 <script src="sfx.js?v=2"></script>
 <script src="config.js?v=2"></script>
-<script src="data.js?v=2"></script>
+<script src="data.js?v=4"></script>
 <script src="logic.js?v=2"></script>
-<script src="game.js?v=2"></script>
+<script src="game.js?v=4"></script>
 <script src="support.js?v=5" data-ja="お守り" data-en="a lucky charm"></script>
 </body>
 </html>

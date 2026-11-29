@@ -147,11 +147,7 @@ await t('結び処に結ぶと「結」の印がつき、もう押せない', as
   const r = await p.evaluate(() => ({ tied: km.slip().tied, knot: !document.querySelector('#knot').hidden, dis: document.querySelector('#bTie').disabled, stamp: document.querySelector('#slip .stamp')?.textContent }))
   expect(r.tied && r.knot && r.dis && r.stamp === '結', JSON.stringify(r)); return true
 })
-await t('画像で持ち帰る: 縦書きの紙が描けてダウンロードされる', async () => {
-  const dl = p.waitForEvent('download', { timeout: 8000 }); await tap(p, '#bSave'); const d = await dl
-  const v = await p.evaluate(() => { const c = document.querySelector('#card'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let red = 0, dark = 0; for (let i = 0; i < d.length; i += 4 * 29) { if (d[i] > 170 && d[i + 1] < 90) red++; if (d[i] < 70 && d[i + 1] < 60) dark++ } return { red, dark } })
-  expect(d.suggestedFilename() === 'koi-mikuji.png' && v.red > 500 && v.dark > 500, JSON.stringify(v)); return v
-})
+await t('結果に画像保存ボタンは無い', async () => { const r = await p.evaluate(() => !document.querySelector('#bSave') && !document.querySelector('#card')); expect(r, 'bSave/card が残っている') })
 await t('急いで振ると神主さんに止められ、運が一段下がる', async () => {
   expect(await p.evaluate(() => !document.querySelector('#bAgain').disabled), 'again disabled')
   await tap(p, 'again'); await p.waitForTimeout(300)
