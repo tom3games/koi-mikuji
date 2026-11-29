@@ -202,7 +202,7 @@
     document.title = lang === 'ja' ? '恋みくじ｜夕暮れの神社で一日一枚引く恋のおみくじ' : 'Love Fortune Slip'
     $('#tTitle').innerHTML = lang === 'ja' ? '恋みくじ' : 'Love<br>Fortune<br>Slip'
     $('#tSlip').classList.toggle('en', lang !== 'ja')
-    $('#tSub').textContent = u.sub; $('#bStart').textContent = u.start; $('#bHow').textContent = u.how; $('#bBook').textContent = u.book
+    $('#tSub').textContent = u.sub; $('#bStart').textContent = u.start; $('#bHow').setAttribute('aria-label', u.how); $('#bBook').textContent = u.book
     $('#tToday').textContent = todayLine()
     $('#bLang').textContent = lang === 'ja' ? 'EN' : 'JA'
     $('#loadTxt').textContent = u.load

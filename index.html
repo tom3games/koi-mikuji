@@ -61,6 +61,26 @@ input{font:inherit;-webkit-user-select:text;user-select:text}
 .big:disabled{background:#7d6a5a;box-shadow:0 5px 0 #4a3d33;color:#d9cbb6}
 .tLinks{display:flex;gap:22px;margin-top:6px}
 .tLinks button{min-height:44px;padding:0 6px;color:#f3e6cc;font-family:var(--min);font-weight:600;font-size:15px;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.tGo{display:flex;align-items:center;gap:10px;width:min(90vw,360px)}
+.tGo .big{flex:1;min-width:0;width:auto}
+.qBtn{flex:none;width:52px;height:52px;border-radius:50%;background:rgba(16,20,34,.6);color:#f3e6cc;border:2px solid rgba(243,230,204,.7);display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.qBtn svg{width:26px;height:26px}
+#vTitle{display:flex;flex-direction:column;padding-bottom:calc(18px + env(safe-area-inset-bottom) + var(--inapp-bot,0px))}
+#vTitle .wrap{flex:1;min-height:0;height:auto;width:100%;padding-bottom:0}
+#vTitle #tmStartAd{margin-top:16px!important}
+@media (max-height:720px){
+#vTitle .wrap{padding-top:calc(48px + env(safe-area-inset-top))}
+.tSlip{height:min(30svh,380px);padding:7% 0}
+.tSlip h1{font-size:min(13vw,5.4svh,58px)}
+.tSlip small{display:none}
+.tSlip.en{height:auto;padding:14px 12px}
+.tSlip.en h1{font-size:min(8vw,30px)}
+.tBox{margin-bottom:0;width:min(24vw,92px)}
+#tSub{margin:6px 0 8px;font-size:14px}
+.big{min-height:50px}.qBtn{width:46px;height:46px}
+.tLinks{margin-top:0}.tLinks button{min-height:38px}
+#tToday{font-size:13px}
+}
 #tToday{font-size:12px;color:#d9c6a2;min-height:16px}
 
 /* 名前と状況（社務所の申込み紙） */
@@ -252,8 +272,8 @@ input{font:inherit;-webkit-user-select:text;user-select:text}
       <div class="tBox"><svg viewBox="0 0 160 250" aria-hidden="true"><use href="#boxSym"/></svg></div>
     </div>
     <p id="tSub"></p>
-    <button id="bStart" class="big"></button>
-    <div class="tLinks"><button id="bHow"></button><button id="bBook"></button></div>
+    <div class="tGo"><button id="bStart" class="big"></button><button id="bHow" class="qBtn" aria-label="遊び方"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 9a3.4 3.4 0 1 1 5.2 2.9c-1.1.7-1.8 1.3-1.8 2.6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="19" r="1.7" fill="currentColor"/></svg></button></div>
+    <div class="tLinks"><button id="bBook"></button></div>
     <p id="tToday"></p>
   </div>
 </main>
@@ -343,7 +363,7 @@ input{font:inherit;-webkit-user-select:text;user-select:text}
 <script src="config.js?v=2"></script>
 <script src="data.js?v=4"></script>
 <script src="logic.js?v=2"></script>
-<script src="game.js?v=4"></script>
+<script src="game.js?v=5"></script>
 <script src="support.js?v=5" data-ja="お守り" data-en="a lucky charm"></script>
 </body>
 </html>
