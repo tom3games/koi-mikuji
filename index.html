@@ -201,6 +201,8 @@ input{font:inherit;-webkit-user-select:text;user-select:text}
 #howBody small{font-size:11px;line-height:1.5;color:#b8a888;margin-top:auto}
 #howBody a{color:#cfe0f0}
 .ovl .close{flex:none;margin-top:auto;min-height:46px;border-radius:4px;background:#f3e6cc;color:var(--ink);font-family:var(--min);font-weight:800;font-size:16px}
+/* X のアプリの中など背の低い画面: おみくじの札と箱を小さくして、スタート画面の広告の場所を空ける */
+@media (max-height:600px){#vTitle .wrap{padding-top:calc(22px + env(safe-area-inset-top))}.tMid{flex:none}.tSlip:not(.en){aspect-ratio:auto;width:48px;height:auto;padding:8px 0}.tSlip:not(.en) h1{font-size:22px}.tBox{width:54px}#tSub{margin:4px 0 4px;font-size:13px}.tLinks button{min-height:32px}}
 </style>
 </head>
 <body>
@@ -363,7 +365,7 @@ input{font:inherit;-webkit-user-select:text;user-select:text}
 <script src="config.js?v=2"></script>
 <script src="data.js?v=4"></script>
 <script src="logic.js?v=2"></script>
-<script src="game.js?v=6"></script>
+<script src="game.js?v=7"></script>
 <script src="support.js?v=5" data-ja="お守り" data-en="a lucky charm"></script>
 </body>
 </html>
