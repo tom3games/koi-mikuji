@@ -121,8 +121,8 @@ window.D = (function () {
     greed: { ja: '本日三度目。神主さんがこちらを見ている', en: 'Third time today. The priest is watching.' },
   }
   const LINES = {
-    slow: { ja: ['ゆっくり、三度です', '落ち着いて', '箱が驚いています'], en: ['Slowly. Three times.', 'Calm down.', 'The box is startled.'] },
-    greed: { ja: ['……どうぞ', '本日は三度目ですね'], en: ['...Go ahead.', 'Third today, I see.'] },
+    slow: { ko: ['천천히, 세 번입니다', '진정하세요', '상자가 놀랐어요'], ja: ['ゆっくり、三度です', '落ち着いて', '箱が驚いています'], en: ['Slowly. Three times.', 'Calm down.', 'The box is startled.'] },
+    greed: { ko: ['……하세요', '오늘은 세 번째시네요'], ja: ['……どうぞ', '本日は三度目ですね'], en: ['...Go ahead.', 'Third today, I see.'] },
   }
   const UI = {
     ja: {
@@ -136,6 +136,18 @@ window.D = (function () {
       howBody: ['<b>1.</b> お名前（書かなくてもよい）と、いまの恋を選ぶ', '<b>2.</b> 願いを思いながら、箱をゆっくり三度振る。間がそろうほど良い。急ぐと運が一段下がる', '<b>3.</b> 棒が光る。光が満ちた時に引くと運が上がる。紙を開いて読む。凶は結び処に結んで帰る', '引けるのは一日に二度まで。'],
       credits: '音: Kenney / rubberduck / PWL / IgnasD / Kistol / Joseph Sardin（すべて CC0）。この神社は架空です', privacy: 'プライバシー',
       got: (n, m) => `${n} / ${m}`, none: 'まだ引いていない',
+    },
+    ko: {
+      title: '사랑 제비', sub: '해 질 녘 신사에서, 하루 한 장', start: '제비 뽑기', how: '뽑는 법', book: '뽑은 운세', back: '돌아가기', load: '제비통을 흔들고 있습니다',
+      askName: '이름', namePh: '안 써도 됩니다', nameNote: '어디에도 보내지 않고 남기지 않습니다', askSit: '지금의 사랑', go: '통 흔들기',
+      tShake: '소원을 빌며 천천히 세 번', tPull: '빛이 가득 찼을 때 막대를 뽑는다', tOpen: '종이를 펼친다',
+      san: ' 님', no: n => `제${n}번`, tie: '묶는 곳에 묶기', tied: '묶고 돌아갔다', post: 'X에 게시',
+      again: '오늘 딱 한 번 더', tomorrow: '내일 또', greed: '그래도 뽑는다',
+      affBtn: '진짜 연애운을 점술가에게 보기', affNote: '17세 이상', sohyo: '총평',
+      postText: (sit, rank, it) => `사랑 제비를 뽑았다. ${sit}, ${rank}. ${it} #사랑제비`,
+      howBody: ['<b>1.</b> 이름(안 써도 됨)과 지금의 사랑을 고른다', '<b>2.</b> 소원을 빌며 통을 천천히 세 번 흔든다. 박자가 고를수록 좋다. 서두르면 운이 한 단계 내려간다', '<b>3.</b> 막대가 빛난다. 빛이 가득 찼을 때 뽑으면 운이 오른다. 종이를 펼쳐 읽는다. 흉은 묶는 곳에 묶고 돌아간다', '하루에 두 번까지 뽑을 수 있다. 일본 신사의 오미쿠지(운세 제비)를 본뜬 게임이다.'],
+      credits: '소리: Kenney / rubberduck / PWL / IgnasD / Kistol / Joseph Sardin (모두 CC0). 이 신사는 가상입니다', privacy: '개인정보 처리방침',
+      got: (n, m) => `${n} / ${m}`, none: '아직 뽑지 않았다',
     },
     en: {
       title: 'Love Fortune Slip', sub: 'One slip a day, at a shrine at dusk', start: 'Draw a slip', how: 'How to draw', book: 'Your fortunes', back: 'Back', load: 'Shaking the box',

@@ -4,8 +4,25 @@
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)]
   const mem = {}
   const store = { get(k) { try { return localStorage.getItem(k) } catch (e) { return k in mem ? mem[k] : null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) { mem[k] = v } } }
-  let lang = store.get('km_lang') || ((navigator.language || 'ja').startsWith('ja') ? 'ja' : 'en')
-  const U = () => D.UI[lang], tx = o => (o ? (o[lang] ?? o.ja) : '')
+  // 言語: ?lang=ko などで固定して開ける（韓国語のリンクを人に渡す用）。無ければ保存値、無ければ端末の言語（2026-12-02 韓国語版）
+  const LANGS = ['ja', 'en', 'ko'], LANG_LABEL = { ja: 'JA', en: 'EN', ko: '한국' }
+  const qLang = (new URLSearchParams(location.search).get('lang') || '').slice(0, 2)
+  let lang = LANGS.includes(qLang) ? qLang : (LANGS.includes(store.get('km_lang')) ? store.get('km_lang') : (n => n.startsWith('ja') ? 'ja' : n.startsWith('ko') ? 'ko' : 'en')(navigator.language || 'ja'))
+  // 韓国語は ko.js の辞書（日本語の文がキー）。訳が無い文は英語で出す
+  const K = j => (window.KMKO[j] ?? j)
+  const U = () => D.UI[lang], tx = o => (o ? (lang === 'ko' ? (window.KMKO[o.ja] ?? o.en ?? o.ja) : (o[lang] ?? o.ja)) : '')
+  const S3 = (ja, en, ko) => lang === 'ja' ? ja : lang === 'ko' ? ko : en
+  // 言語: ボタンで3つの一覧を開いて選ぶ。外を押すと閉じ、その1回は下に通さない（2026-12-02）
+  const LANG_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;margin-right:4px;fill:none;stroke:currentColor;stroke-width:2;flex:none;vertical-align:middle"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>'
+  function langMenu(open) { const m = document.getElementById('langMenu'), b = document.getElementById('bLang'); if (open) { const r = b.getBoundingClientRect(); m.style.top = Math.round(r.bottom + 6) + 'px'; m.style.right = Math.max(8, Math.round(innerWidth - r.right)) + 'px' } m.hidden = !open; b.setAttribute('aria-expanded', String(open)) }
+  function langButton() { document.getElementById('bLang').innerHTML = LANG_ICON + LANG_LABEL[lang]; document.querySelectorAll('#langMenu [data-l]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.l === lang))) }
+  function bindLangMenu(pick) {
+    document.getElementById('bLang').addEventListener('click', e => { e.stopPropagation(); langMenu(document.getElementById('langMenu').hidden) })
+    document.querySelectorAll('#langMenu [data-l]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); langMenu(false); pick(b.dataset.l) }))
+    const shut = e => { const m = document.getElementById('langMenu'); if (m.hidden || e.target.closest('#langMenu,#bLang')) return; if (e.type === 'click') langMenu(false); e.preventDefault(); e.stopPropagation() }
+    for (const ev of ['pointerdown', 'mousedown', 'touchstart', 'click']) document.addEventListener(ev, shut, { capture: true, passive: false })
+  }
+
   const touch = matchMedia('(pointer:coarse)').matches
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
   const KAN = '〇一二三四五六七八九'
@@ -70,7 +87,7 @@
   // ---- 儀式
   function stickSvg(no) {
     $('#stickSvg').innerHTML = `<rect x="4" y="0" width="16" height="122" rx="3" fill="#ecd5a6" stroke="#8a6236" stroke-width="1.5"/><path d="M8 4 V100 M15 6 V98" stroke="#b9925e" stroke-opacity=".35"/><rect x="4" y="104" width="16" height="18" rx="2" fill="#c4402a"/>` +
-      [...kanji(no)].map((c, i) => `<text x="12" y="${48 + i * 17}" font-size="14" text-anchor="middle" font-family="Shippori Mincho B1, serif" font-weight="800" fill="#2b1d16">${c}</text>`).join('')
+      [...(lang === 'ko' ? String(no) : kanji(no))].map((c, i) => `<text x="12" y="${48 + i * 17}" font-size="14" text-anchor="middle" font-family="Shippori Mincho B1, serif" font-weight="800" fill="#2b1d16">${c}</text>`).join('')
   }
   let shakeSide = 0
   function anim(el, cls, ms) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); clearTimeout(el['_' + cls]); el['_' + cls] = setTimeout(() => el.classList.remove(cls), ms) }
@@ -140,6 +157,15 @@
         `<div class="bot sItems">${s.items.map(i => `<p><b class="l">${D.LABEL[i.k].ja}</b>${esc(i.ja)}</p>`).join('')}</div>` +
         (s.tied ? '<span class="stamp">結</span>' : s.greed ? '<span class="stamp">欲</span>' : '')
     }
+    // 韓国語: 横書き（英語と同じ並び）で、一句は二行
+    if (lang === 'ko') {
+      return `<div class="top"><div class="sHead"><b class="sRank">${K(rk.ja)}</b><span class="sNo">제${s.no}번</span></div>` +
+        `<div class="sName">${s.name ? esc(s.name) + ' 님 / ' : ''}${esc(K(sitO.ja))}</div>` +
+        `<div class="sWaka"><p>${esc(K(s.waka[0]))}</p><p class="lo">${esc(K(s.waka[1]))}</p></div>` +
+        `<div class="sSo"><b class="l">${u.sohyo}</b>${esc(K(s.sohyo[0]))}</div></div>` +
+        `<div class="bot sItems">${s.items.map(i => `<p><b class="l">${K(D.LABEL[i.k].ja)}</b>${esc(K(i.ja))}</p>`).join('')}</div>` +
+        (s.tied ? '<span class="stamp">묶음</span>' : s.greed ? '<span class="stamp">욕심</span>' : '')
+    }
     return `<div class="top"><div class="sHead"><b class="sRank">${rk.en}</b><span class="sNo">No. ${s.no}</span></div>` +
       `<div class="sName">${s.name ? esc(s.name) + ' / ' : ''}${esc(sitO.en)}</div>` +
       `<div class="sWaka">${esc(s.waka[2])}</div>` +
@@ -162,7 +188,7 @@
   function renderEnd(fresh) {
     const u = U(), el = $('#slip'), d = day()
     show('vEnd')
-    el.className = (lang === 'en' ? 'en ' : '') + slip.rank
+    el.className = (lang === 'en' ? 'en ' : lang === 'ko' ? 'en ko ' : '') + slip.rank
     el.innerHTML = slipHTML(slip)
     $('#knot').hidden = !slip.tied
     $('#ritualNote').textContent = tx(slip.greed ? D.RITUAL.greed : slip.shift > 0 ? D.RITUAL.up : slip.shift < 0 ? D.RITUAL.down : D.RITUAL.same)
@@ -189,22 +215,22 @@
   function openBook() {
     const u = U()
     $('#bookH').textContent = u.book; $('#bookN').textContent = u.got(book.size, D.SIT.length * D.RANK.length); $('#bookClose').textContent = u.back
-    const short = r => lang === 'ja' ? r.ja : r.en.split(' ')[0]
+    const short = r => S3(r.ja, r.en.split(' ')[0], K(r.ja))
     $('#grid').innerHTML = '<span></span>' + D.RANK.map(r => `<span class="h">${short(r)}</span>`).join('') +
-      D.SIT.map(s => `<span class="r">${esc(tx(s))}</span>` + D.RANK.map(r => `<span class="c${book.has(s.id + ':' + r.id) ? ' on' : ''}">${lang === 'ja' ? '済' : 'ok'}</span>`).join('')).join('')
+      D.SIT.map(s => `<span class="r">${esc(tx(s))}</span>` + D.RANK.map(r => `<span class="c${book.has(s.id + ':' + r.id) ? ' on' : ''}">${S3('済', 'ok', '완료')}</span>`).join('')).join('')
     $('#bookInfo').textContent = book.size ? '' : u.none
     $('#book').hidden = false
   }
 
-  function todayLine() { const n = day().n, u = U(); return lang === 'ja' ? (n ? `今日はあと${Math.max(0, MAXDAY - n)}回` : '') : (n ? `${Math.max(0, MAXDAY - n)} left today` : '') }
+  function todayLine() { const n = day().n, u = U(); return n ? S3(`今日はあと${Math.max(0, MAXDAY - n)}回`, `${Math.max(0, MAXDAY - n)} left today`, `오늘은 앞으로 ${Math.max(0, MAXDAY - n)}번`) : '' }
   function applyLang() {
     const u = U(); document.documentElement.lang = lang
-    document.title = lang === 'ja' ? '恋みくじ｜夕暮れの神社で一日一枚引く恋のおみくじ' : 'Love Fortune Slip'
-    $('#tTitle').innerHTML = lang === 'ja' ? '恋みくじ' : 'Love<br>Fortune<br>Slip'
+    document.title = S3('恋みくじ｜夕暮れの神社で一日一枚引く恋のおみくじ', 'Love Fortune Slip', '사랑 제비 | 해 질 녘 신사에서 하루 한 장 뽑는 사랑 운세')
+    $('#tTitle').innerHTML = S3('恋みくじ', 'Love<br>Fortune<br>Slip', '사랑<br>제비')
     $('#tSlip').classList.toggle('en', lang !== 'ja')
     $('#tSub').textContent = u.sub; $('#bStart').textContent = u.start; $('#bHow').setAttribute('aria-label', u.how); $('#bBook').textContent = u.book
     $('#tToday').textContent = todayLine()
-    $('#bLang').textContent = lang === 'ja' ? 'EN' : 'JA'
+    langButton()
     $('#loadTxt').textContent = u.load
     $('#howH').textContent = u.how; $('#howClose').textContent = u.back
     $('#howBody').innerHTML = u.howBody.map(t => `<p>${t}</p>`).join('') + `<small>${u.credits}<br><a href="privacy.html" target="_blank" rel="noopener">${u.privacy}</a></small>`
@@ -225,12 +251,12 @@
   on('#howClose', () => { $('#how').hidden = true })
   on('#bBook', openBook); on('#bookClose', () => { $('#book').hidden = true })
   on('#bAff', () => { window.TM && TM.aff && TM.aff() })
-  on('#bLang', () => { lang = lang === 'ja' ? 'en' : 'ja'; store.set('km_lang', lang); applyLang() })
+  bindLangMenu(l => { lang = l; store.set('km_lang', lang); applyLang() })
   on('#bMute', () => { Snd.setMute(!Snd.muted); store.set('km_mute', Snd.muted ? '1' : '0'); muteIcon() })
   on('#bPost', () => {
     window.TM && TM.share('x')
     const s = slip, it = s.items.find(i => i.k === 'machi') || s.items[0], lab = tx(D.LABEL[it.k])
-    const text = U().postText(tx(D.SIT.find(x => x.id === s.sit)), tx(rankOf(s)), lang === 'ja' ? `${lab}、${it.ja}` : `${lab}: ${it.en}`)
+    const text = U().postText(tx(D.SIT.find(x => x.id === s.sit)), tx(rankOf(s)), S3(`${lab}、${it.ja}`, `${lab}: ${it.en}`, `${lab}: ${K(it.ja)}`))
     open('https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent('https://tom3games.com/play/koi-mikuji/'), '_blank')
   })
   document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('#tmSupport')) window.TM && TM.support() })
